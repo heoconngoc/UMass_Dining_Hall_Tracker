@@ -136,7 +136,7 @@ Expected response:
 
 #### System Diagram
 
-![System Diagram Image](./systemDiagrams/sprint4.png)
+![System Diagram Image](./systemDiagrams/sprint4-fixed.png)
 
 #### Design Decisions
 
