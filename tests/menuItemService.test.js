@@ -40,12 +40,14 @@ const admin = {
 };
 
 const existingItem = {
-  _id: "abc123",
+  _id: "123456789012345678901234",
   name: "Old Burger",
   diningHallId: 1,
   section: "Lunch",
   createdBy: "user-1",
 };
+
+const nonExistentId = "123456789012345678901235";
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -106,7 +108,7 @@ describe("Menu Item Service", () => {
       };
 
       const savedItem = {
-        _id: "abc123",
+        _id: "123456789012345678901234",
         name: "Pizza",
         diningHallId: 1,
         section: "Lunch",
@@ -131,7 +133,7 @@ describe("Menu Item Service", () => {
     test("should return all menu items", async () => {
       const items = [
         {
-          _id: "abc123",
+          _id: "123456789012345678901234",
           name: "Pizza",
           diningHallId: 1,
           section: "Lunch",
@@ -150,23 +152,32 @@ describe("Menu Item Service", () => {
   describe("updateItem", () => {
     test("should update a menu item when the user is its owner", async () => {
       const updatedItem = {
-        _id: "abc123",
+        _id: "123456789012345678901234",
         ...validInput,
         createdBy: "user-1",
       };
       mockRepository.findById.mockResolvedValue(existingItem);
       mockRepository.update.mockResolvedValue(updatedItem);
 
-      const result = await service.updateItem("abc123", validInput, owner);
+      const result = await service.updateItem(
+        "123456789012345678901234",
+        validInput,
+        owner,
+      );
 
-      expect(mockRepository.findById).toHaveBeenCalledWith("abc123");
-      expect(mockRepository.update).toHaveBeenCalledWith("abc123", validInput);
+      expect(mockRepository.findById).toHaveBeenCalledWith(
+        "123456789012345678901234",
+      );
+      expect(mockRepository.update).toHaveBeenCalledWith(
+        "123456789012345678901234",
+        validInput,
+      );
       expect(result).toEqual(updatedItem);
     });
 
     test("should allow an admin to update another user's item", async () => {
       const updatedItem = {
-        _id: "abc123",
+        _id: "123456789012345678901234",
         ...validInput,
         createdBy: "user-1",
       };
@@ -174,23 +185,34 @@ describe("Menu Item Service", () => {
       mockRepository.findById.mockResolvedValue(existingItem);
       mockRepository.update.mockResolvedValue(updatedItem);
 
-      const result = await service.updateItem("abc123", validInput, admin);
+      const result = await service.updateItem(
+        "123456789012345678901234",
+        validInput,
+        admin,
+      );
 
-      expect(mockRepository.findById).toHaveBeenCalledWith("abc123");
-      expect(mockRepository.update).toHaveBeenCalledWith("abc123", validInput);
+      expect(mockRepository.findById).toHaveBeenCalledWith(
+        "123456789012345678901234",
+      );
+      expect(mockRepository.update).toHaveBeenCalledWith(
+        "123456789012345678901234",
+        validInput,
+      );
       expect(result).toEqual(updatedItem);
     });
     test("should reject a non-owner with 403 when updating", async () => {
       mockRepository.findById.mockResolvedValue(existingItem);
 
       await expect(
-        service.updateItem("abc123", validInput, otherUser),
+        service.updateItem("123456789012345678901234", validInput, otherUser),
       ).rejects.toMatchObject({
         status: 403,
         message: "You are not authorized to modify this item.",
       });
 
-      expect(mockRepository.findById).toHaveBeenCalledWith("abc123");
+      expect(mockRepository.findById).toHaveBeenCalledWith(
+        "123456789012345678901234",
+      );
       expect(mockRepository.update).not.toHaveBeenCalled();
     });
 
@@ -198,12 +220,12 @@ describe("Menu Item Service", () => {
       mockRepository.findById.mockResolvedValue(null);
 
       await expect(
-        service.updateItem("notfound", validInput, owner),
+        service.updateItem(nonExistentId, validInput, owner),
       ).rejects.toMatchObject({
         status: 404,
         message: "Menu item not found.",
       });
-
+      expect(mockRepository.findById).toHaveBeenCalledWith(nonExistentId);
       expect(mockRepository.update).not.toHaveBeenCalled();
     });
   });
@@ -213,33 +235,43 @@ describe("Menu Item Service", () => {
       mockRepository.findById.mockResolvedValue(existingItem);
       mockRepository.remove.mockResolvedValue(true);
 
-      await service.deleteItem("abc123", owner);
+      await service.deleteItem("123456789012345678901234", owner);
 
-      expect(mockRepository.findById).toHaveBeenCalledWith("abc123");
-      expect(mockRepository.remove).toHaveBeenCalledWith("abc123");
+      expect(mockRepository.findById).toHaveBeenCalledWith(
+        "123456789012345678901234",
+      );
+      expect(mockRepository.remove).toHaveBeenCalledWith(
+        "123456789012345678901234",
+      );
     });
 
     test("should allow an admin to delete another user's item", async () => {
       mockRepository.findById.mockResolvedValue(existingItem);
       mockRepository.remove.mockResolvedValue(true);
 
-      await service.deleteItem("abc123", admin);
+      await service.deleteItem("123456789012345678901234", admin);
 
-      expect(mockRepository.findById).toHaveBeenCalledWith("abc123");
-      expect(mockRepository.remove).toHaveBeenCalledWith("abc123");
+      expect(mockRepository.findById).toHaveBeenCalledWith(
+        "123456789012345678901234",
+      );
+      expect(mockRepository.remove).toHaveBeenCalledWith(
+        "123456789012345678901234",
+      );
     });
 
     test("should reject a non-owner with 403 when deleting", async () => {
       mockRepository.findById.mockResolvedValue(existingItem);
 
       await expect(
-        service.deleteItem("abc123", otherUser),
+        service.deleteItem("123456789012345678901234", otherUser),
       ).rejects.toMatchObject({
         status: 403,
         message: "You are not authorized to modify this item.",
       });
 
-      expect(mockRepository.findById).toHaveBeenCalledWith("abc123");
+      expect(mockRepository.findById).toHaveBeenCalledWith(
+        "123456789012345678901234",
+      );
       expect(mockRepository.remove).not.toHaveBeenCalled();
     });
 
@@ -247,13 +279,13 @@ describe("Menu Item Service", () => {
       // MODIFIED: The item lookup determines whether the item exists.
       mockRepository.findById.mockResolvedValue(null);
 
-      await expect(service.deleteItem("notfound", owner)).rejects.toMatchObject(
-        {
-          status: 404,
-          message: "Menu item not found.",
-        },
-      );
-
+      await expect(
+        service.deleteItem(nonExistentId, owner),
+      ).rejects.toMatchObject({
+        status: 404,
+        message: "Menu item not found.",
+      });
+      expect(mockRepository.findById).toHaveBeenCalledWith(nonExistentId);
       expect(mockRepository.remove).not.toHaveBeenCalled();
     });
   });
